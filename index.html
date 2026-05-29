@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<title>Backlog – Centro de Idiomas USAT</title>
+<style>
+:root{
+  --azul:#1a56a0;--azul-o:#1a3a6b;--verde:#16a34a;--naranja:#d97706;
+  --rojo:#dc2626;--gris:#6b7280;--cyan:#0891b2;
+  --bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px;}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#1a3a6b,#1a56a0 55%,#0891b2);color:#fff;padding:20px 28px 14px;}
+.hdr h1{font-size:18px;font-weight:800;}
+.hdr p{font-size:11px;opacity:.8;margin-top:2px;}
+.hdr-meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2);}
+.hmi .v{font-size:18px;font-weight:800;}
+.hmi .l{font-size:9px;opacity:.65;text-transform:uppercase;letter-spacing:.4px;}
+
+/* LEYENDA + TOOLBAR */
+.leg{display:flex;gap:7px;flex-wrap:wrap;padding:8px 28px;background:#fff;border-bottom:1px solid var(--border);align-items:center;}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;cursor:pointer;border:2px solid transparent;transition:all .15s;user-select:none;}
+.chip:hover{opacity:.75;}  .chip.active{border-color:currentColor;}
+.chip-be{background:#fee2e2;color:#b91c1c;} .chip-fe{background:#dbeafe;color:#1d4ed8;}
+.chip-full{background:#f3e8ff;color:#6d28d9;} .chip-ux{background:#d1fae5;color:#065f46;}
+.chip-test{background:#fef3c7;color:#92400e;}
+.chip-alta{background:#fce7f3;color:#9d174d;} .chip-media{background:#fff7ed;color:#9a3412;}
+.chip-baja{background:#f0fdf4;color:#166534;}
+.lsep{width:1px;background:var(--border);margin:0 3px;align-self:stretch;}
+.ll{font-size:10px;font-weight:700;color:var(--muted);}
+
+.tb{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:9px 28px;background:#fff;border-bottom:2px solid var(--border);}
+.bv{padding:4px 11px;border-radius:6px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:11px;font-weight:700;color:var(--muted);transition:all .15s;}
+.bv.on{background:var(--azul);color:#fff;border-color:var(--azul);}
+.tb select,.tb input{padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:11px;color:var(--text);outline:none;}
+.tb select:focus,.tb input:focus{border-color:var(--azul);}
+.sp1{flex:1;}
+.ctr{font-size:11px;color:var(--muted);font-weight:600;}
+
+/* MAIN */
+.main{padding:16px 28px;}
+
+/* ÉPICA CARDS */
+.epic{margin-bottom:16px;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.epic-hdr{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer;user-select:none;border-bottom:2px solid rgba(255,255,255,.15);}
+.epic-hdr:hover{filter:brightness(.97);}
+.epic-badge{color:#fff;border-radius:6px;padding:3px 10px;font-size:10px;font-weight:800;white-space:nowrap;background:rgba(0,0,0,.2);}
+.epic-name{font-weight:800;font-size:13px;flex:1;}
+.epic-dates{font-size:10px;white-space:nowrap;opacity:.85;}
+.epic-stats{display:flex;gap:12px;}
+.es .sv{font-weight:800;font-size:13px;}
+.es .sl{font-size:9px;opacity:.7;}
+.epic-tog{font-size:13px;opacity:.7;transition:transform .2s;}
+.epic.collapsed .epic-tog{transform:rotate(-90deg);}
+.epic-prog{height:3px;background:rgba(0,0,0,.15);}
+.epic-prog-bar{height:100%;background:rgba(255,255,255,.5);}
+.epic-obj{padding:8px 16px;font-size:10.5px;border-top:1px solid rgba(255,255,255,.15);}
+.epic-obj strong{opacity:.9;}
+
+/* COLORES POR ÉPICA */
+.ep-done{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;}
+.ep-prog{background:linear-gradient(135deg,#92400e,#d97706);color:#fff;}
+.ep3{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;}
+.ep4{background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff;}
+.ep5{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;}
+.ep6{background:linear-gradient(135deg,#be185d,#ec4899);color:#fff;}
+.ep7{background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;}
+.ep8{background:linear-gradient(135deg,#065f46,#10b981);color:#fff;}
+
+/* SUBMENÚ CHIPS */
+.submenu-row{display:flex;gap:6px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid rgba(0,0,0,.08);}
+.sm-chip{padding:2px 9px;border-radius:99px;font-size:9px;font-weight:700;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);}
+
+/* TABLA STORIES */
+.stbl{width:100%;border-collapse:collapse;background:#fff;}
+.stbl th{background:#f1f5f9;font-size:9.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding:6px 10px;text-align:left;font-weight:700;border-bottom:1px solid var(--border);}
+.stbl td{padding:8px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle;font-size:11.5px;}
+.stbl tr:last-child td{border-bottom:none;}
+.stbl tr.sr:hover td{background:#f8fafc;cursor:pointer;}
+.sid{font-family:monospace;font-size:9.5px;color:var(--muted);}
+.sti{font-weight:600;}
+.sde{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4;}
+
+/* DONE ITEMS LIST */
+.done-grid{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px;background:rgba(0,0,0,.12);}
+.done-card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:10px 14px;flex:1;min-width:185px;}
+.done-card .dct{font-weight:700;font-size:11px;color:#fff;margin-bottom:6px;}
+.done-card .dci{font-size:10px;color:rgba(255,255,255,.8);line-height:1.6;}
+.done-card .dci::before{content:"✅ ";}
+
+/* TAGS */
+.tag{display:inline-block;padding:2px 7px;border-radius:99px;font-size:9px;font-weight:800;white-space:nowrap;}
+.tag-be{background:#fee2e2;color:#b91c1c;} .tag-fe{background:#dbeafe;color:#1d4ed8;}
+.tag-full{background:#f3e8ff;color:#6d28d9;} .tag-ux{background:#d1fae5;color:#065f46;}
+.tag-test{background:#fef3c7;color:#92400e;}
+.tag-alta{background:#fce7f3;color:#9d174d;} .tag-media{background:#fff7ed;color:#9a3412;}
+.tag-baja{background:#f0fdf4;color:#166534;}
+.pts{display:inline-flex;align-items:center;justify-content:center;background:var(--azul);color:#fff;border-radius:5px;padding:2px 7px;font-size:10px;font-weight:800;min-width:26px;}
+.db{height:4px;border-radius:99px;background:#e2e8f0;width:60px;overflow:hidden;margin-top:3px;}
+.dbf{height:100%;border-radius:99px;background:var(--azul);}
+
+/* KANBAN */
+.kanban{display:none;gap:12px;overflow-x:auto;padding-bottom:8px;}
+.kanban.show{display:flex;}
+.kc{flex:0 0 230px;background:#f1f5f9;border-radius:10px;padding:10px;}
+.kct{font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:8px;padding-bottom:5px;border-bottom:2px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.kcard{background:#fff;border-radius:7px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--border);cursor:pointer;transition:box-shadow .15s;}
+.kcard:hover{box-shadow:0 3px 10px rgba(0,0,0,.1);}
+.ki{font-size:9px;color:var(--muted);font-family:monospace;}
+.kt{font-weight:600;font-size:11px;margin:3px 0;}
+.kb{display:flex;align-items:center;justify-content:space-between;margin-top:5px;}
+
+/* GANTT – COLUMNAS POR MES */
+.gantt-wrap{display:none;overflow-x:auto;background:#fff;border-radius:10px;border:1.5px solid var(--border);}
+.gantt-wrap.show{display:block;}
+table.gantt{border-collapse:collapse;min-width:900px;width:100%;}
+table.gantt th{background:var(--azul-o);color:#fff;padding:6px 4px;font-size:10px;text-align:center;font-weight:700;white-space:nowrap;border:1px solid rgba(255,255,255,.15);}
+table.gantt th.col-lbl{text-align:left;padding:6px 10px;min-width:200px;}
+table.gantt td{border:1px solid #e8edf5;padding:3px 4px;vertical-align:middle;}
+table.gantt td.lbl{font-size:10px;font-weight:600;color:var(--text);padding:4px 10px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+table.gantt tr.g-epic td{background:#f1f5f9;font-size:10px;font-weight:800;color:var(--azul-o);padding:5px 10px;}
+table.gantt tr:hover td{background:#f8fafc;}
+table.gantt tr:hover td.lbl{background:#eef2ff;}
+.gbar{display:block;height:14px;border-radius:3px;min-width:6px;}
+.gb-done{background:linear-gradient(90deg,#15803d,#4ade80);}
+.gb-prog{background:linear-gradient(90deg,#b45309,#fbbf24);}
+.gb-be{background:linear-gradient(90deg,#b91c1c,#f87171);}
+.gb-fe{background:linear-gradient(90deg,#1d4ed8,#60a5fa);}
+.gb-full{background:linear-gradient(90deg,#6d28d9,#a78bfa);}
+.gb-ux{background:linear-gradient(90deg,#059669,#34d399);}
+.gb-test{background:linear-gradient(90deg,#92400e,#fbbf24);}
+.g-month-sep{border-left:2px solid #c7d2fe !important;}
+
+/* RESUMEN */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:16px;}
+.sc{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:12px;text-align:center;}
+.sc .sv{font-size:22px;font-weight:800;color:var(--azul);}
+.sc .sl{font-size:10px;color:var(--muted);margin-top:2px;}
+.sc.done-sc .sv{color:var(--verde);}
+.sc.prog-sc .sv{color:var(--naranja);}
+
+/* MODAL */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;}
+.ov.show{display:flex;}
+.modal{background:#fff;border-radius:14px;padding:20px 24px;max-width:560px;width:94%;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.mhdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.mx{background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted);}
+.mx:hover{color:var(--rojo);}
+.msec{margin:10px 0;}
+.msec h4{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:5px;}
+.msec p{font-size:12px;line-height:1.6;}
+.al{list-style:none;padding:0;}
+.al li{padding:3px 0;font-size:11.5px;}
+.al.ok li::before{content:"✅ ";} .al.be li::before{content:"⚙️ ";}
+.al.fe li::before{content:"🖥️ ";} .al.dep li::before{content:"🔗 ";}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <div>
+      <h1>📋 Backlog Centro de Idiomas USAT – Alineado a Azure DevOps</h1>
+      <p>Épicas 1+2 completadas · Épica 3 en progreso · Épicas 4–9 pendientes · feature/academico</p>
+    </div>
+    <div style="text-align:right;font-size:11px;opacity:.85;"><strong>26 mayo 2026</strong><br/>Resp: M. García</div>
+  </div>
+  <div class="hdr-meta">
+    <div class="hmi"><div class="v">2</div><div class="l">✅ Épicas done</div></div>
+    <div class="hmi"><div class="v" id="h-pend">0</div><div class="l">⏳ Historias pend.</div></div>
+    <div class="hmi"><div class="v" id="h-pts">0</div><div class="l">Story Points</div></div>
+    <div class="hmi"><div class="v" id="h-dias">0</div><div class="l">Días hábiles</div></div>
+    <div class="hmi"><div class="v">11 Nov 25</div><div class="l">Inicio real</div></div>
+    <div class="hmi"><div class="v">13 Nov 26</div><div class="l">Fin estimado</div></div>
+  </div>
+</div>
+
+<div class="leg">
+  <span class="ll">TIPO:</span>
+  <span class="chip chip-be active" onclick="toggleF('be',this)">⚙️ BE</span>
+  <span class="chip chip-fe active" onclick="toggleF('fe',this)">🖥️ FE</span>
+  <span class="chip chip-full active" onclick="toggleF('full',this)">🔄 Full</span>
+  <span class="chip chip-ux active" onclick="toggleF('ux',this)">🎨 UX</span>
+  <span class="chip chip-test active" onclick="toggleF('test',this)">🧪 Test</span>
+  <div class="lsep"></div>
+  <span class="ll">PRIO:</span>
+  <span class="chip chip-alta active" onclick="toggleP('alta',this)">🔴 Alta</span>
+  <span class="chip chip-media active" onclick="toggleP('media',this)">🟡 Media</span>
+  <span class="chip chip-baja active" onclick="toggleP('baja',this)">🟢 Baja</span>
+</div>
+
+<div class="tb">
+  <button class="bv on" id="btn-list"   onclick="setView('list')">☰ Lista</button>
+  <button class="bv"    id="btn-kanban" onclick="setView('kanban')">⊞ Kanban</button>
+  <button class="bv"    id="btn-gantt"  onclick="setView('gantt')">▬ Gantt</button>
+  <select id="f-epic" onchange="render()">
+    <option value="">Todas las épicas</option>
+    <option value="0">✅ Épica 1+2 – Completadas</option>
+    <option value="3">🔄 Épica 3 – Carga Masiva de Datos por Excel</option>
+    <option value="4">⏳ Épica 4 – Matrículas y Validaciones</option>
+    <option value="5">⏳ Épica 5 – Gestión de Docentes</option>
+    <option value="6">⏳ Épica 6 – Programación Académica y Aulas</option>
+    <option value="7">⏳ Épica 7 – Pagos y Accesos</option>
+    <option value="8">⏳ Épica 8 – Reportes y Seguimiento</option>
+    <option value="9">⏳ Épica 9 – Pruebas, Despliegue y Documentación</option>
+  </select>
+  <input type="text" id="f-q" placeholder="🔍  Buscar…" oninput="render()" style="min-width:170px;"/>
+  <div class="sp1"></div>
+  <div class="ctr">Visibles: <span id="c-n">0</span> · <span id="c-p">0</span> pts · <span id="c-d">0</span> días</div>
+</div>
+
+<div class="main">
+  <div id="view-list"></div>
+  <div id="view-kanban" class="kanban">
+    <div class="kc" id="k-done"><div class="kct"><span>✅ Completado</span><span id="kc-done" class="pts" style="background:var(--verde);font-size:9px;"></span></div></div>
+    <div class="kc" id="k-prog"><div class="kct"><span>🔄 En progreso</span><span id="kc-prog" class="pts" style="background:var(--naranja);font-size:9px;"></span></div></div>
+    <div class="kc" id="k-todo"><div class="kct"><span>⏳ Por hacer</span><span id="kc-todo" class="pts" style="font-size:9px;"></span></div></div>
+  </div>
+  <div id="view-gantt" class="gantt-wrap"></div>
+  <div class="sg" id="summary"></div>
+</div>
+
+<div class="ov" id="ov" onclick="closeModal(event)">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+//  ÉPICAS – alineadas a Azure DevOps
+// ═══════════════════════════════════
+const EPICAS = [
+  { id:3, nombre:"Épica 3 – Carga Masiva de Datos por Excel",
+    feature:"Feature 3.1 – Módulo de Importación Excel",
+    inicio:"2026-06-01", fin:"2026-06-15", estado:"prog",
+    css:"ep-prog",
+    submenus:["Carga de Inscripciones (Excel)","Carga de Estudiantes (Excel)","Validación y reporte de errores"],
+    objetivo:"Crear el módulo de importación de datos desde Excel: permitir cargar inscripciones y estudiantes de forma masiva desde un archivo .xlsx, con validación de filas, reporte de errores y confirmación del resultado."
+  },
+  { id:4, nombre:"Épica 4 – Matrículas y Validaciones",
+    feature:"Feature 4.1 – Flujo de Matrícula",
+    inicio:"2026-06-16", fin:"2026-07-03", estado:"todo",
+    css:"ep3",
+    submenus:["Inscripciones completo","Tipo Ingreso (Examen Ubicación / Certificado Externo / Continuidad)","Validaciones de cupo y estado"],
+    objetivo:"Implementar el flujo completo de matrículas con los tres tipos de ingreso, validación de cupo, cambio de estado y visualización de nota final en la tabla de inscripciones."
+  },
+  { id:5, nombre:"Épica 5 – Gestión de Docentes",
+    feature:"Feature 5.1 – Administración de Personal Docente",
+    inicio:"2026-07-06", fin:"2026-07-24", estado:"todo",
+    css:"ep4",
+    submenus:["Registro de Docentes","Disponibilidad Horaria"],
+    objetivo:"Módulo completo de gestión de docentes: registro, edición y desactivación de docentes del centro, y pantalla visual de disponibilidad horaria semanal para facilitar asignación de cursos."
+  },
+  { id:6, nombre:"Épica 6 – Programación Académica y Aulas",
+    feature:"Feature 6.1 – Planificación y Asignación",
+    inicio:"2026-07-27", fin:"2026-08-14", estado:"todo",
+    css:"ep5",
+    submenus:["Programación de Cursos (mejorado)","Sesiones estructuradas","Validación disponibilidad docente","Calendario de aulas"],
+    objetivo:"Mejorar la Programación de Cursos con sesiones semanales estructuradas (días + horas), validación automática de disponibilidad del docente, selector de aula disponible y vista de calendario."
+  },
+  { id:7, nombre:"Épica 7 – Pagos y Accesos",
+    feature:"Feature 7.1 – Control de Pagos",
+    inicio:"2026-08-17", fin:"2026-09-11", estado:"todo",
+    css:"ep6",
+    submenus:["Supervisión de Pagos","Asignación de Códigos","Recuperación de Códigos"],
+    objetivo:"Los tres submenús de Pagos y Códigos de Acceso: registro y supervisión de pagos, generación automática de código de acceso al confirmar pago y módulo de recuperación/reenvío de código."
+  },
+  { id:8, nombre:"Épica 8 – Reportes y Seguimiento",
+    feature:"Feature 8.1 – Consolidación y Análisis",
+    inicio:"2026-09-14", fin:"2026-09-25", estado:"todo",
+    css:"ep7",
+    submenus:["Asistencia, Notas y Avance","Aprobación y Deserción","Reporte Consolidado","Carga Académica Docente","Dashboard datos reales"],
+    objetivo:"Los cuatro submenús de Reportes y Seguimiento más la conexión del Dashboard a datos reales: asistencia, rendimiento académico, consolidado por período y carga de trabajo por docente."
+  },
+  { id:9, nombre:"Épica 9 – Pruebas, Despliegue y Documentación",
+    feature:"Feature 9.1 – Control de Calidad",
+    inicio:"2026-09-28", fin:"2026-11-13", estado:"todo",
+    css:"ep8",
+    submenus:["Calificaciones avanzadas + Acta","Certificados / Constancias","Exportación Excel / PDF","Testing integral (5 flujos)","Despliegue a producción"],
+    objetivo:"Sprint final: calificaciones con registro masivo y acta, generación de certificados en PDF, exportaciones a Excel/PDF, pruebas integrales de todos los flujos críticos y despliegue a producción."
+  }
+];
+
+const DONE_DATA = {
+  inicio:"2025-11-11", fin:"2026-02-25",
+  epicas:[
+    { nombre:"Épica 1 – Infraestructura y Setup MFE",
+      inicio:"2025-11-11", fin:"2025-12-31",
+      items:["Estructura MFE en monorepo Campus Colaborador","14 servicios API implementados","14 tipos TypeScript (DTOs)","IdiomasPage con COMPONENT_MAP dinámico","IdiomasSidebar con menú API + fallback","Skeleton screens en todos los módulos","Interceptor de autenticación @ecme/services"]},
+    { nombre:"Épica 2 – Desarrollo del Módulo Académico",
+      inicio:"2026-01-05", fin:"2026-02-25",
+      features:[
+        {f:"Feature 1.3 – Diseño de Base de Datos", inicio:"2026-01-05", fin:"2026-01-21",
+         items:["Tablas CI_Programas, CI_Niveles, CI_Modulos, CI_Unidades, CI_Competencias, CI_CursosCI","Migraciones EF Core aplicadas","Relación CursoCI ↔ Cur (legacy) establecida"]},
+        {f:"Feature 2.1 – Estructura Académica", inicio:"2026-01-19", fin:"2026-02-13",
+         items:["Programas de Idiomas – CRUD completo","Niveles A1–C2 – CRUD + auto-creación Cur/CursoCI","Módulos Académicos – CRUD completo","Unidades por Módulo – modal de gestión","Competencias por Unidad – modal de gestión","CursoCI – CRUD con vinculación Programa+Nivel"]},
+        {f:"Feature 2.2 – Evaluaciones y Asistencias", inicio:"2026-02-16", fin:"2026-02-25",
+         items:["CursoProgramado – CRUD básico (tabla Cup legacy)","Estudiantes – listado EstudianteCCO (solo lectura)","Calificaciones – registro básico por competencia/unidad/módulo"]}
+      ]
+    }
+  ]
+};
+
+// ═══════════════════════════════════
+//  STORIES por Épica
+// ═══════════════════════════════════
+const STORIES = [
+  /* ── ÉPICA 3 – Integración con Plataformas Externas ─── */
+  {id:"CI-301",epic:3,tipo:"be",prioridad:"alta",estado:"prog",
+   titulo:"[BE] Endpoint de importación: leer y validar Excel de inscripciones",
+   desc:"POST /idiomas/v1/Carga/excel/inscripciones acepta un archivo .xlsx (multipart/form-data). Lee filas con ClosedXML, valida cada una (alumno existe, curso activo, cupo disponible, tipo ingreso válido) y devuelve un reporte de filas OK y filas con error.",
+   pts:4,dias:2,
+   backend:["ClosedXML o EPPlus para leer .xlsx","CargaExcelController: POST /Carga/excel/inscripciones","Validación fila a fila: alumno existe en EstudianteCCO, codigoCup activo, cupo, tipoIngreso","DTO CargaResultadoDto: {totalFilas, filasOk, filasError[], errores[{fila, motivo}]}","Transacción: si 'modo estricto' falla todo si hay un error; si 'modo parcial' inserta las válidas"],
+   frontend:[],
+   criterios:["Acepta .xlsx con columnas: CodigoAlumno, CodigoCup, TipoIngreso","Responde con conteo de éxitos y lista de filas con error (número de fila + motivo)","Modo parcial por defecto: inserta filas válidas y reporta las inválidas"],dep:[]},
+
+  {id:"CI-302",epic:3,tipo:"be",prioridad:"alta",estado:"prog",
+   titulo:"[BE] Endpoint descarga de plantilla Excel",
+   desc:"GET /idiomas/v1/Carga/excel/plantilla/inscripciones devuelve un archivo .xlsx con la plantilla vacía (cabeceras + fila de ejemplo) para que el usuario sepa el formato esperado.",
+   pts:2,dias:1,
+   backend:["Generar .xlsx con EPPlus: cabeceras CodigoAlumno, CodigoCup, TipoIngreso, Observaciones","Fila de ejemplo con datos ficticios","Nombre archivo: Plantilla_CargaInscripciones.xlsx","Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+   frontend:[],
+   criterios:["Descarga directa del .xlsx","Cabeceras correctas con formato y ejemplo","Archivo abre sin error en MS Excel"],dep:[]},
+
+  {id:"CI-303",epic:3,tipo:"fe",prioridad:"alta",estado:"todo",
+   titulo:"[FE] Pantalla Carga de Excel – upload, resultado y errores",
+   desc:"CargaExcelMain.tsx: seleccionar archivo .xlsx, botón Cargar, spinner durante proceso, tabla de resultados (filas cargadas / filas con error) y detalle de errores por fila.",
+   pts:4,dias:2,
+   backend:[],
+   frontend:["CargaExcelMain.tsx en menú 'Inscripciones → Carga Masiva'","Zona drag-and-drop para soltar el .xlsx (o botón seleccionar archivo)","Botón 📥 Descargar Plantilla (llama al GET de plantilla)","Spinner mientras el servidor procesa el archivo","Tarjeta resultado: ✅ X filas cargadas · ❌ Y filas con error","Tabla de errores: N° fila | CodigoAlumno | Motivo del error","Botón Reintentar para volver a cargar otro archivo","cargaExcelService.ts"],
+   criterios:["Drag-and-drop funciona en Chrome y Edge","Spinner visible durante la carga (puede tardar varios segundos)","Tabla de errores muestra número de fila y motivo legible","Si 0 errores muestra solo el resumen verde"],dep:["CI-301","CI-302"]},
+
+  {id:"CI-304",epic:3,tipo:"full",prioridad:"alta",estado:"todo",
+   titulo:"[FULL] Menú Carga de Excel en sidebar",
+   desc:"Registrar CargaExcelMain en COMPONENT_MAP y agregar 'Carga Masiva (Excel)' como submenú de Inscripciones o ítem independiente según defina el usuario.",
+   pts:1,dias:0.5,
+   backend:["INSERT menú 'Carga Masiva (Excel)' con enlace idiomas-mfe/CargaExcelMain"],
+   frontend:["COMPONENT_MAP: CargaExcelMain","Ícono FiUpload en sidebar"],
+   criterios:["El ítem aparece en el menú y navega al componente de carga"],dep:["CI-303"]},
+
+  /* ── ÉPICA 4 – Matrículas y Validaciones ─── */
+  {id:"CI-401",epic:4,tipo:"fe",prioridad:"alta",estado:"todo",
+   titulo:"[FE] Formulario Nueva Inscripción con Tipo de Ingreso",
+   desc:"Botón '+ Nueva Inscripción' en cabecera. Modal: seleccionar CursoProgramado → buscar estudiante (debounce 300ms) → elegir Tipo de Ingreso → confirmar con contador de cupo.",
+   pts:4,dias:2,
+   backend:[],
+   frontend:["Botón rojo '+ Nueva Inscripción' (alineado al diseño real)","InscripcionRegistrar.tsx: selector Curso → buscador alumno → tipo ingreso","Radio/dropdown tipoIngreso: 3 opciones con descripción","Contador cupo disponible en tiempo real","Confirmación modal antes de inscribir","Toast éxito/error"],
+   criterios:["Tipo de ingreso obligatorio antes de confirmar","No permite inscribir si cupo = 0","Debounce de búsqueda de alumno funciona"],dep:["CI-303"]},
+
+  {id:"CI-402",epic:4,tipo:"fe",prioridad:"alta",estado:"todo",
+   titulo:"[FE] Acciones de inscripción: cambiar estado y retirar",
+   desc:"En cada fila de la tabla: menú de acciones para cambiar estado (Activo→Completado→Retirado) y retirar al alumno con confirmación.",
+   pts:2,dias:1,
+   backend:[],
+   frontend:["Dropdown de acciones por fila","Modal de confirmación con motivo al retirar","Toast confirmación","Actualización en tiempo real de cupo y badge"],
+   criterios:["Cambio de estado actualiza badge inmediatamente","Retirar pide confirmación con campo motivo"],dep:["CI-401"]},
+
+  {id:"CI-403",epic:4,tipo:"be",prioridad:"alta",estado:"todo",
+   titulo:"[BE] Validaciones cruzadas de integridad",
+   desc:"Impedir eliminar Nivel/CursoCI si tiene inscripciones activas. Validar que el alumno no esté inscrito dos veces en el mismo curso.",
+   pts:2,dias:1,
+   backend:["Validación en EliminarNivel y EliminarCursoCI: error 400 si hay inscritos","Unicidad: codigoCup + codigoAlu en CI_Inscripciones","Mensaje de error descriptivo en respuesta"],
+   frontend:["Mostrar mensaje del API al intentar eliminar"],
+   criterios:["Error 400 con mensaje claro si hay inscritos activos","No permite doble inscripción del mismo alumno"],dep:["CI-302"]},
+
+  /* ── ÉPICA 5 – Gestión de Docentes ─── */
+  {id:"CI-501",epic:5,tipo:"be",prioridad:"alta",estado:"todo",
+   titulo:"[BE] Tabla CI_Docentes, CI_DisponibilidadDocente y endpoints",
+   desc:"CI_Docentes (docenteID, dni, nombres, apellidos, especialidad, email, telefono, estado). CI_DisponibilidadDocente (disponibilidadID, docenteID, diaSemana, horaInicio, horaFin). CRUD completo con validaciones.",
+   pts:5,dias:2.5,
+   backend:["Entidad Docente + DisponibilidadDocente","EF Core 2 tablas + migraciones","DocentesController: GET/POST/PUT/DELETE (soft delete)","DisponibilidadController: GET por docente, POST bloque, DELETE bloque","Validación solapamiento de bloques","FluentValidation DNI único"],
+   frontend:[],
+   criterios:["DNI único por docente","Solapamiento de bloques devuelve error 400","Soft delete: solo desactiva docentes"],dep:[]},
+
+  {id:"CI-502",epic:5,tipo:"fe",prioridad:"alta",estado:"todo",
+   titulo:"[FE] Módulo Registro de Docentes – CRUD completo",
+   desc:"DocenteMain, DocenteListar (búsqueda por nombre/DNI, paginación), DocenteRegistrar y DocenteActualizar.",
+   pts:4,dias:2,
+   backend:[],
+   frontend:["DocenteMain.tsx · DocenteListar.tsx · DocenteRegistrar.tsx · DocenteActualizar.tsx","Búsqueda en tiempo real nombre o DNI","Badge Activo/Inactivo · Confirmación al desactivar","DocenteListarSkeleton · docenteService.ts · tipos DocenteResponse"],
+   criterios:["CRUD completo funciona","Búsqueda filtra por nombre o DNI","Confirmación antes de desactivar"],dep:["CI-501"]},
+
+  {id:"CI-503",epic:5,tipo:"fe",prioridad:"alta",estado:"todo",
+   titulo:"[FE] Pantalla Disponibilidad Horaria – cuadrícula semanal",
+   desc:"Cuadrícula visual L–S × Horas (7am–10pm). Bloques coloreados. Modal para agregar bloque (día, horaInicio, horaFin). Botón × para quitar bloque.",
+   pts:4,dias:2,
+   backend:[],
+   frontend:["DisponibilidadMain.tsx: cuadrícula L–S con celdas por hora","Clic en celda → modal agregar bloque con día y horas","Bloques pintados con color por día","Botón × en cada bloque para eliminar","Error visual si solapamiento","disponibilidadService.ts"],
+   criterios:["Cuadrícula visual e intuitiva","Agregar bloque actualiza vista sin recargar","Error de solapamiento visible"],dep:["CI-501","CI-502"]},
+
+  {id:"CI-504",epic:5,tipo:"full",prioridad:"alta",estado:"todo",
+   titulo:"[FULL] Menú Gestión de Docentes con 2 submenús",
+   desc:"Crear grupo 'Gestión de Docentes' expandible en el sidebar con submenús: Registro de Docentes y Disponibilidad Horaria.",
+   pts:1,dias:0.5,
+   backend:["INSERT menú padre + 2 submenús en tabla de menú"],
+   frontend:["COMPONENT_MAP: DocenteMain, DisponibilidadMain","Ícono FiUsers para el grupo"],
+   criterios:["Grupo expandible igual al sistema real"],dep:["CI-502","CI-503"]},
+
+  /* ── ÉPICA 6 – Programación Académica y Aulas ─── */
+  {id:"CI-601",epic:6,tipo:"be",prioridad:"alta",estado:"todo",
+   titulo:"[BE] Tabla CI_SesionesCurso y endpoint ambientes disponibles",
+   desc:"CI_SesionesCurso (sesionID, codigoCup, diaSemana, horaInicio, horaFin). Validación de conflicto de aula. GET /Ambientes/disponibles?dia=L&horaInicio=07:00&horaFin=09:00.",
+   pts:4,dias:2,
+   backend:["Entidad SesionCurso + ISesionCursoRepository","GET/POST/DELETE sesiones por curso","Validación: conflicto de aula mismo ambiente + día + horas","GET /Ambientes/disponibles con filtro horario"],
+   frontend:[],
+   criterios:["Múltiples sesiones por semana","Conflicto de aula devuelve error 400","GET disponibles devuelve solo aulas libres en ese horario"],dep:[]},
+
+  {id:"CI-602",epic:6,tipo:"be",prioridad:"alta",estado:"todo",
+   titulo:"[BE] Validación disponibilidad docente al programar",
+   desc:"Al crear/actualizar CursoProgramado verificar que el docente tenga disponibilidad en todos los días/horas de las sesiones. Respuesta con detalle del conflicto.",
+   pts:3,dias:1.5,
+   backend:["ValidarDisponibilidadDocenteService","Integración en Crear/ActualizarCursoProgramadoCommandHandler","Respuesta 400: 'conflictos': [{dia, horaInicio, horaFin}]"],
+   frontend:["Alert naranja con lista de sesiones en conflicto"],
+   criterios:["Error 400 con lista de conflictos","Mensaje legible para el usuario"],dep:["CI-501","CI-601"]},
+
+  {id:"CI-603",epic:6,tipo:"fe",prioridad:"alta",estado:"todo",
+   titulo:"[FE] Formulario Programación con HorarioSelector y AulaDisponible",
+   desc:"Mejorar CursoProgramadoRegistrar/Actualizar: selector de sesiones semanales (días+horas), dropdown de aula filtrado por disponibilidad, alerta de conflicto docente.",
+   pts:5,dias:2.5,
+   backend:[],
+   frontend:["HorarioSelector.tsx: checkbox días L–S + timepicker hora inicio/fin + botón Agregar Sesión","Lista de sesiones agregadas con botón × por sesión","AulaSelector.tsx: dropdown se filtra al agregar sesiones","Alerta naranja si conflicto docente (no bloqueante)","Resumen condensado: L–X 7:00–9:00am"],
+   criterios:["Al agregar sesiones el dropdown de aula se actualiza","Alerta de conflicto visible","Resumen de horario visible en la lista de cursos"],dep:["CI-601","CI-602"]},
+
+  {id:"CI-604",epic:6,tipo:"fe",prioridad:"media",estado:"todo",
+   titulo:"[FE] Lista Cursos Programados mejorada + Calendario de Aulas",
+   desc:"Columnas mejoradas: horario condensado, cupo con barra, botón 'Ver inscritos'. Vista de calendario semanal de aulas.",
+   pts:3,dias:1.5,
+   backend:[],
+   frontend:["Horario condensado (L–X 7–9am) en tabla","Cupo: barra X/Y con color según %","Botón 'Ver inscritos' navega a Inscripciones filtrado","CalendarioAulas.tsx: grilla ambiente × hora × día con tooltips","Navegación semana anterior/siguiente"],
+   criterios:["Horario condensado en tabla","Botón 'Ver inscritos' filtra correctamente","Calendario muestra conflictos visualmente"],dep:["CI-603","CI-303"]},
+
+  /* ── ÉPICA 7 – Pagos y Accesos ─── */
+  {id:"CI-701",epic:7,tipo:"be",prioridad:"alta",estado:"todo",
+   titulo:"[BE] Tabla CI_Pagos, CI_CodigosAcceso y endpoints",
+   desc:"CI_Pagos (pagoID, inscripcionID, monto, fechaPago, metodoPago, nroComprobante, estado). CI_CodigosAcceso (codigoID, inscripcionID, codigo 8 chars, estado). Al pagar → auto-generar código.",
+   pts:5,dias:2.5,
+   backend:["Entidad Pago + Entidad CodigoAcceso","EF Core 2 tablas + migraciones","PagosController: POST/GET?codigoCup/PUT/{id}/anular","CodigosAccesoController: GET?codigoCup, POST/validar, POST/{id}/regenerar","Trigger: generar código al confirmar pago (Base36 único)"],
+   frontend:[],
+   criterios:["Código generado automáticamente al pagar","Código único garantizado","Regenerar invalida el código anterior"],dep:["CI-302"]},
+
+  {id:"CI-702",epic:7,tipo:"fe",prioridad:"alta",estado:"todo",
+   titulo:"[FE] Pantalla Supervisión de Pagos",
+   desc:"PagoListar: selector CursoProgramado → tabla inscritos con estado de pago, monto, fecha. Resumen: X/Y pagaron · Total S/ XXXX. Modal Registrar Pago.",
+   pts:4,dias:2,
+   backend:[],
+   frontend:["PagoMain.tsx · PagoListar.tsx","Columnas: Estudiante, Estado Pago, Monto, Método, Fecha, Acciones","Badge: 🟢 Pagado · 🟡 Pendiente · 🔴 Anulado","Resumen financiero en cabecera","Modal RegistrarPago: monto, método, nro. comprobante","Botón Anular con motivo · pagoService.ts"],
+   criterios:["Resumen actualiza al registrar/anular","Badge cambia inmediatamente"],dep:["CI-701"]},
+
+  {id:"CI-703",epic:7,tipo:"fe",prioridad:"alta",estado:"todo",
+   titulo:"[FE] Pantalla Asignación de Códigos",
+   desc:"CodigoListar: tabla alumno + estado pago + código (oculto si Pendiente) + botones Copiar y Regenerar. Botón Enviar Todos (email masivo).",
+   pts:3,dias:1.5,
+   backend:[],
+   frontend:["CodigoAccesoMain.tsx · CodigoAccesoListar.tsx","Código visible solo si pago Pagado (oculto con ****** si Pendiente)","Botón 📋 Copiar → toast '¡Copiado!'","Botón 🔄 Regenerar con confirmación","Botón 📧 Enviar Todos con progreso","codigoAccesoService.ts"],
+   criterios:["Código oculto si pago Pendiente","Copiar muestra toast 2 segundos","Regenerar actualiza código en la fila"],dep:["CI-701","CI-702"]},
+
+  {id:"CI-704",epic:7,tipo:"fe",prioridad:"alta",estado:"todo",
+   titulo:"[FE] Pantalla Recuperación de Códigos",
+   desc:"Formulario: buscar por email o código de alumno → tarjeta resultado → botón Reenviar por email. Rate limit: máximo 3 intentos/hora.",
+   pts:3,dias:1.5,
+   backend:["POST /CodigosAcceso/recuperar: busca inscripción por email/código alumno, reenvía email","Validación: inscrito + pago confirmado","Rate limit: 3 intentos/hora por alumno","Log en CI_LogsRecuperacion"],
+   frontend:["RecuperacionCodigoMain.tsx","Input email o código + botón Buscar","Tarjeta resultado: nombre, curso, código (si activo)","Botón 📧 Reenviar por email","Alert si pago pendiente o rate limit"],
+   criterios:["Reenvío solo si pago confirmado","Rate limit funciona","Log guardado"],dep:["CI-701"]},
+
+  {id:"CI-705",epic:7,tipo:"be",prioridad:"media",estado:"todo",
+   titulo:"[BE] Email automático con código al confirmar pago",
+   desc:"Al confirmar pago, enviar email al alumno con código de acceso, datos del curso y horario. SMTP institucional USAT. Fire & forget.",
+   pts:3,dias:1.5,
+   backend:["SmtpEmailService","Plantilla HTML: código grande, datos del curso, horario","Trigger en RegistrarPagoCommandHandler","Fire & forget: no bloquea la respuesta","Log en CI_LogsEmail"],
+   frontend:[],
+   criterios:["Email enviado al confirmar pago","No bloquea si el SMTP falla","Log registrado"],dep:["CI-701"]},
+
+  {id:"CI-706",epic:7,tipo:"full",prioridad:"alta",estado:"todo",
+   titulo:"[FULL] Menú Pagos y Códigos de Acceso con 3 submenús",
+   desc:"Crear grupo 'Pagos y Códigos de Acceso' con 3 submenús: Supervisión de Pagos, Asignación de Códigos, Recuperación de Códigos.",
+   pts:1,dias:0.5,
+   backend:["INSERT menú padre + 3 submenús"],
+   frontend:["COMPONENT_MAP: PagoMain, CodigoAccesoMain, RecuperacionCodigoMain","Ícono FiCreditCard"],
+   criterios:["Los 3 submenús visibles y navegables igual al sistema real"],dep:["CI-702","CI-703","CI-704"]},
+
+  /* ── ÉPICA 8 – Reportes y Seguimiento ─── */
+  {id:"CI-801",epic:8,tipo:"be",prioridad:"alta",estado:"todo",
+   titulo:"[BE] Endpoints Asistencia + Reportes (4 submenús)",
+   desc:"CI_Asistencia (sesionID, inscripcionID, fecha, estado P/A/T/J). Endpoints de asistencia + reportes: Aprobación/Deserción, Reporte Consolidado y Carga Académica Docente.",
+   pts:6,dias:3,
+   backend:["CI_Asistencia: POST masivo, GET por curso+fecha, GET resumen % por alumno","GET /Reportes/aprobacionDesercion?codigoCup=X: tasas + lista desertores","GET /Reportes/consolidado?periodo=X: todos los KPIs por curso","GET /Reportes/cargaDocente?periodo=X: horas/semana + alumnos por docente","GET /Dashboard/resumen: 5 KPIs reales con caché 5min","GET /Calificaciones/acta?codigoCup=X con promedio ponderado"],
+   frontend:[],
+   criterios:["Registro masivo de asistencia en una llamada","Reporte consolidado <2s","Acta actualiza notaFinal en CI_Inscripciones"],dep:["CI-302","CI-701"]},
+
+  {id:"CI-802",epic:8,tipo:"fe",prioridad:"alta",estado:"todo",
+   titulo:"[FE] Módulo Asistencia, Notas y Avance",
+   desc:"AsistenciaMain con 3 tabs: (1) Registro por sesión – lista alumnos con botones P/A/T/J + Guardar Todo. (2) Historial – tabla × fecha con colores. (3) Notas y Avance – promedio por módulo.",
+   pts:5,dias:2.5,
+   backend:[],
+   frontend:["AsistenciaMain.tsx con 3 tabs","Tab Registro: selector fecha + lista alumnos + botones P/A/T/J + Guardar Todo","Tab Historial: tabla alumno×fecha coloreada + % asistencia","Tab Notas: tabla alumno×módulo con promedio y barra progreso","asistenciaService.ts"],
+   criterios:["Guardar Todo envía registro masivo","Historial coloreado: verde P, rojo A, naranja T, azul J","Avance muestra barra de progreso por módulo"],dep:["CI-801"]},
+
+  {id:"CI-803",epic:8,tipo:"fe",prioridad:"alta",estado:"todo",
+   titulo:"[FE] Módulo Reportes y Seguimiento – 4 submenús",
+   desc:"ReportesMain con 4 vistas: Asistencia/Notas (ya en CI-802), Aprobación y Deserción, Reporte Consolidado y Carga Académica Docente. Dashboard con datos reales.",
+   pts:5,dias:2.5,
+   backend:[],
+   frontend:["ReportesMain.tsx","ReporteAprobacionDesercion: gráfico dona + tabla desertores","ReporteConsolidado: tabla maestra KPIs por curso + Exportar Excel","ReporteCargaDocente: tabla docente×horas×alumnos + alerta sobrecarga (rojo si >20h)","Dashboard: 5 KPIs reales + gráfico barras + tabla últimas inscripciones","Filtros: período, programa (en todos los reportes)","reporteService.ts · INSERT 4 submenús en menú"],
+   criterios:["4 submenús del sistema real implementados","Alerta sobrecarga docente en rojo","Dashboard actualiza al entrar"],dep:["CI-801","CI-802"]},
+
+  /* ── ÉPICA 9 – Pruebas, Despliegue y Documentación ─── */
+  {id:"CI-901",epic:9,tipo:"be",prioridad:"alta",estado:"todo",
+   titulo:"[BE] Calificaciones avanzadas: acta, masivo, exportación Excel + PDF",
+   desc:"POST /Calificaciones/masivo (upsert array). GET /Calificaciones/acta (promedio ponderado). GET /exportar/excel (.xlsx con formato condicional). GET /Certificados/constancia (PDF membrete USAT).",
+   pts:6,dias:3,
+   backend:["POST /Calificaciones/masivo: upsert transaccional","GET /Calificaciones/acta: promedio ponderado por competencia→unidad→módulo","GET /Calificaciones/exportar/excel: .xlsx con EPPlus","GET /Certificados/constancia: PDF con QuestPDF, solo si Aprobado","Numeración correlativa CI_Certificados","GET /Reportes/consolidado/excel"],
+   frontend:[],
+   criterios:["Masivo: todo o nada (rollback si falla uno)","Excel abre sin error en MS Excel","PDF con membrete correcto"],dep:["CI-801"]},
+
+  {id:"CI-902",epic:9,tipo:"fe",prioridad:"alta",estado:"todo",
+   titulo:"[FE] Calificaciones avanzadas + Certificados + Exportaciones",
+   desc:"CalificacionActa (tabla para impresión + Exportar Excel + Imprimir PDF). Modo edición masiva. CertificadosMain (selector→estado→generar constancia→historial).",
+   pts:5,dias:2.5,
+   backend:[],
+   frontend:["CalificacionActa.tsx: tabla apellidos|módulos|promedio|estado + botón Imprimir","Modo edición masiva: selector Módulo→Unidad→Competencia + tabla editable + Guardar Todo","Barra progreso: X% calificaciones completadas","CertificadosMain.tsx: tarjeta estado Aprobado/Desaprobado/Pendiente","Botón Generar Constancia (solo si Aprobado) → descarga PDF","Historial de constancias emitidas","Botón Exportar Excel en CalificacionActa y ReporteConsolidado"],
+   criterios:["Vista de impresión sin sidebar ni botones","Masivo guarda solo notas modificadas","Constancia solo disponible si Aprobado"],dep:["CI-901","CI-803"]},
+
+  {id:"CI-903",epic:9,tipo:"test",prioridad:"alta",estado:"todo",
+   titulo:"[TEST] Pruebas integrales 5 flujos críticos",
+   desc:"Flujo 1: Inscripción completa (3 tipos ingreso). Flujo 2: Pago → Código → Email. Flujo 3: Asistencia → Calificación → Acta → Excel. Flujo 4: Aprobación → Constancia PDF. Flujo 5: Reporte Consolidado.",
+   pts:4,dias:2,
+   backend:["Tests xUnit flujos 1 y 2","Mock SMTP para verificar envío"],
+   frontend:["Testing manual en staging de los 5 flujos","Verificar Excel/PDF correctos"],
+   criterios:["0 errores en los 5 flujos","Excel abre en MS Excel","PDF con datos correctos"],dep:["CI-902"]},
+
+  {id:"CI-904",epic:9,tipo:"test",prioridad:"alta",estado:"todo",
+   titulo:"[TEST] Regresión módulos Épicas 1+2 (ya entregados)",
+   desc:"Verificar Programas, Niveles, Módulos, Unidades, Competencias, CursoCI, CursoProgramado básico, Estudiantes y Calificaciones básico siguen funcionando.",
+   pts:3,dias:1.5,
+   backend:["Smoke tests endpoints existentes"],
+   frontend:["CRUD completo de 7 módulos en staging","Menú lateral navega correctamente"],
+   criterios:["CRUD sin errores","Sin errores en consola del navegador"],dep:[]},
+
+  {id:"CI-905",epic:9,tipo:"be",prioridad:"alta",estado:"todo",
+   titulo:"[BE] Optimización queries + índices SQL Server",
+   desc:"Execution Plan en 5 endpoints más lentos. Índices faltantes. Caché en Dashboard y Reportes (TTL 10min). Objetivo: lista <500ms.",
+   pts:3,dias:1.5,
+   backend:["Índice CI_Inscripciones(codigoCup,estado)","Índice CI_Pagos(inscripcionID,estado)","Índice CI_Asistencia(codigoCup,fecha)","IMemoryCache Dashboard + Reportes","Meta: Dashboard <1s, Reporte <2s"],
+   frontend:[],
+   criterios:["Dashboard carga en <1s","Reporte Consolidado <2s"],dep:[]},
+
+  {id:"CI-906",epic:9,tipo:"fe",prioridad:"alta",estado:"todo",
+   titulo:"[FE] ErrorBoundary global + toasts + configuración producción",
+   desc:"ErrorBoundary global, mensajes amigables por tipo de error, toast notifications. Configuración de producción: CORS, SSL, variables de entorno, migración BD PROD.",
+   pts:4,dias:2,
+   backend:["appsettings.Production.json + CORS producción","Script migración EF Core PROD","Verificación tablas CI_* en BD PROD"],
+   frontend:["ErrorBoundary.tsx global","Mensajes: Sin conexión / Sesión expirada / Error servidor","Toast notifications en todos los módulos","Error 401 → redirect login <1s","NEXT_PUBLIC_API_BASE_URL .env.production","next build sin errores críticos"],
+   criterios:["Ningún módulo muestra stack trace al usuario","Login en PROD funciona","Todos los módulos cargan en producción"],dep:["CI-903","CI-904","CI-905"]}
+];
+
+// ═══════════════════════════════════
+//  FILTROS Y ESTADO
+// ═══════════════════════════════════
+let activeTypes    = new Set(['be','fe','full','ux','test']);
+let activePriority = new Set(['alta','media','baja']);
+let currentView    = 'list';
+
+function toggleF(t,el){ activeTypes.has(t)?activeTypes.delete(t):activeTypes.add(t); el.classList.toggle('active',activeTypes.has(t)); render(); }
+function toggleP(p,el){ activePriority.has(p)?activePriority.delete(p):activePriority.add(p); el.classList.toggle('active',activePriority.has(p)); render(); }
+
+function filtered(){
+  const ep = document.getElementById('f-epic').value;
+  const q  = document.getElementById('f-q').value.toLowerCase();
+  return STORIES.filter(s=>
+    activeTypes.has(s.tipo) && activePriority.has(s.prioridad) &&
+    (!ep || s.epic==parseInt(ep)) &&
+    (!q  || s.titulo.toLowerCase().includes(q)||s.desc.toLowerCase().includes(q)||s.id.toLowerCase().includes(q))
+  );
+}
+
+// ═══════════════════════════════════
+//  RENDER PRINCIPAL
+// ═══════════════════════════════════
+function render(){
+  const vis=filtered();
+  document.getElementById('c-n').textContent=vis.length;
+  document.getElementById('c-p').textContent=vis.reduce((a,s)=>a+s.pts,0);
+  document.getElementById('c-d').textContent=vis.reduce((a,s)=>a+s.dias,0).toFixed(1);
+  if(currentView==='list')   renderList(vis);
+  if(currentView==='kanban') renderKanban(vis);
+  if(currentView==='gantt')  renderGantt();
+}
+
+// ═══════════════════════════════════
+//  VISTA LISTA
+// ═══════════════════════════════════
+function renderList(vis){
+  const cont=document.getElementById('view-list');
+  cont.innerHTML='';
+  const fEp=document.getElementById('f-epic').value;
+
+  // Bloque COMPLETADO
+  if(!fEp||fEp==='0'){
+    const dc=document.createElement('div');
+    dc.className='epic';
+    dc.id='ep-done';
+    dc.innerHTML=`
+      <div class="epic-hdr ep-done" onclick="togEp('ep-done')">
+        <span class="epic-badge">✅ ÉPICA 1+2</span>
+        <span class="epic-name">Épica 1+2 – Completadas (Nov 2025 – Feb 2026)</span>
+        <span class="epic-dates">📅 11 Nov 2025 → 25 Feb 2026</span>
+        <div class="epic-stats">
+          <div class="es"><div class="sv">7</div><div class="sl">Módulos</div></div>
+          <div class="es"><div class="sv">14</div><div class="sl">Servicios</div></div>
+          <div class="es"><div class="sv">~90d</div><div class="sl">Hábiles</div></div>
+        </div>
+        <span class="epic-tog">▾</span>
+      </div>
+      <div id="ep-done-body">
+        ${DONE_DATA.epicas.map(ep=>`
+          <div class="done-grid" style="border-top:1px solid rgba(255,255,255,.1);">
+            <div style="width:100%; color:#fff; font-size:11px; font-weight:800; opacity:.9; padding-bottom:6px;">
+              👑 ${ep.nombre} &nbsp;<span style="opacity:.6; font-weight:400;">${ep.inicio ? fd(ep.inicio)+' → '+fd(ep.fin) : ''}</span>
+            </div>
+            ${ep.items ? ep.items.map(i=>`<div class="done-card"><div class="dci">${i}</div></div>`).join('') : ''}
+            ${ep.features ? ep.features.map(f=>`
+              <div class="done-card" style="flex-basis:100%;">
+                <div class="dct">🏆 ${f.f} &nbsp;<span style="font-weight:400; opacity:.7;">${fd(f.inicio)}→${fd(f.fin)}</span></div>
+                ${f.items.map(i=>`<div class="dci">${i}</div>`).join('')}
+              </div>`).join('') : ''}
+          </div>`).join('')}
+        <div class="epic-obj" style="background:rgba(0,0,0,.15);">🎯 Completado: infraestructura MFE, módulo académico completo (Programas, Niveles, Módulos, Unidades, Competencias, CursoCI, CursoProgramado básico, Estudiantes, Calificaciones básico).</div>
+      </div>`;
+    cont.appendChild(dc);
+  }
+
+  // Épicas pendientes
+  EPICAS.forEach(ep=>{
+    if(fEp && ep.id!=parseInt(fEp)) return;
+    const ss=vis.filter(s=>s.epic===ep.id);
+    if(fEp && !ss.length && fEp!=ep.id.toString()) return;
+    const pts=ss.reduce((a,s)=>a+s.pts,0);
+    const dias=ss.reduce((a,s)=>a+s.dias,0);
+    const calDias=dBetween(ep.inicio,ep.fin);
+    const div=document.createElement('div');
+    div.className='epic';
+    div.id='ep-'+ep.id;
+    const estadoBadge=ep.estado==='prog'?'🔄 EN PROGRESO':'⏳ PENDIENTE';
+    div.innerHTML=`
+      <div class="epic-hdr ${ep.css}" onclick="togEp('ep-${ep.id}')">
+        <span class="epic-badge">Épica ${ep.id}</span>
+        <span class="epic-name">${ep.nombre}</span>
+        <span class="epic-dates">${estadoBadge} · 📅 ${fd(ep.inicio)} → ${fd(ep.fin)}</span>
+        <div class="epic-stats">
+          <div class="es"><div class="sv">${ss.length}</div><div class="sl">Historias</div></div>
+          <div class="es"><div class="sv">${pts}</div><div class="sl">Puntos</div></div>
+          <div class="es"><div class="sv">${dias}</div><div class="sl">Días</div></div>
+          <div class="es"><div class="sv">${calDias}</div><div class="sl">Cal. días</div></div>
+        </div>
+        <span class="epic-tog">▾</span>
+      </div>
+      <div class="epic-prog"><div class="epic-prog-bar" style="width:${Math.min(dias/calDias*5*100,100)}%"></div></div>
+      <div id="ep-body-${ep.id}">
+        <div class="submenu-row">
+          <span style="font-size:10px;font-weight:700;color:rgba(255,255,255,.7);">📌</span>
+          ${ep.submenus.map(sm=>`<span class="sm-chip">${sm}</span>`).join('')}
+        </div>
+        <table class="stbl">
+          <thead><tr>
+            <th style="width:70px">ID</th>
+            <th>Historia · ${ep.feature}</th>
+            <th style="width:50px">Tipo</th>
+            <th style="width:55px">Prio.</th>
+            <th style="width:38px;text-align:center">Pts</th>
+            <th style="width:60px">Días</th>
+          </tr></thead>
+          <tbody>
+            ${ss.map(s=>`
+              <tr class="sr" onclick="openModal('${s.id}')">
+                <td class="sid">${s.id}</td>
+                <td>
+                  <div class="sti">${s.titulo}</div>
+                  <div class="sde">${s.desc.substring(0,105)}${s.desc.length>105?'…':''}</div>
+                </td>
+                <td><span class="tag tag-${s.tipo}">${TL[s.tipo]}</span></td>
+                <td><span class="tag tag-${s.prioridad}">${PL[s.prioridad]}</span></td>
+                <td style="text-align:center"><span class="pts">${s.pts}</span></td>
+                <td>
+                  <div style="font-size:11px;font-weight:700;">${s.dias}d</div>
+                  <div class="db"><div class="dbf" style="width:${Math.min(s.dias/3*100,100)}%"></div></div>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="epic-obj">🎯 <strong>Objetivo:</strong> ${ep.objetivo}</div>
+      </div>`;
+    cont.appendChild(div);
+  });
+}
+
+function togEp(id){
+  const el=document.getElementById(id);
+  el.classList.toggle('collapsed');
+  const body=document.getElementById(id.replace('ep-','ep-body-'))||document.getElementById(id+'-body');
+  if(body) body.style.display=el.classList.contains('collapsed')?'none':'';
+}
+
+// ═══════════════════════════════════
+//  GANTT – COLUMNAS POR MES (CORREGIDO)
+// ═══════════════════════════════════
+function renderGantt(){
+  // Meses del proyecto: Nov 2025 → Sep 2026 (11 meses)
+  const MONTHS=[
+    {y:2025,m:11,lbl:'Nov 25'},{y:2025,m:12,lbl:'Dic 25'},
+    {y:2026,m:1, lbl:'Ene 26'},{y:2026,m:2, lbl:'Feb 26'},
+    {y:2026,m:3, lbl:'Mar 26'},{y:2026,m:4, lbl:'Abr 26'},
+    {y:2026,m:5, lbl:'May 26'},{y:2026,m:6, lbl:'Jun 26'},
+    {y:2026,m:7, lbl:'Jul 26'},{y:2026,m:8, lbl:'Ago 26'},
+    {y:2026,m:9, lbl:'Sep 26'},{y:2026,m:10,lbl:'Oct 26'},
+    {y:2026,m:11,lbl:'Nov 26'}
+  ];
+
+  // Retorna el índice de mes (0=Nov25, 10=Sep26) para una fecha 'YYYY-MM-DD'
+  function mIdx(dateStr){
+    const [y,m]=dateStr.split('-').map(Number);
+    return (y-2025)*12+(m-11);
+  }
+  // Retorna true si [startDate, endDate] se superpone con el mes idx
+  function overlaps(startStr, endStr, idx){
+    const si=mIdx(startStr);
+    const ei=mIdx(endStr);
+    return si<=idx && ei>=idx;
+  }
+
+  const fEp=document.getElementById('f-epic').value;
+  let html=`<table class="gantt">
+    <thead><tr>
+      <th class="col-lbl">Historia / Épica</th>
+      ${MONTHS.map((m,i)=>`<th style="min-width:58px;${i===2?'border-left:3px solid #60a5fa;':''}">${m.lbl}</th>`).join('')}
+    </tr></thead>
+    <tbody>`;
+
+  // ÉPICA 1+2 COMPLETADA
+  if(!fEp||fEp==='0'){
+    html+=`<tr class="g-epic"><td colspan="${MONTHS.length+1}">✅ ÉPICA 1+2 – Completadas (Nov 2025 – Feb 2026)</td></tr>`;
+    const done_rows=[
+      {lbl:"Épica 1 – Infraestructura MFE",start:"2025-11-11",end:"2025-12-31",tipo:"done"},
+      {lbl:"Feature 1.3 – Diseño de Base de Datos",start:"2026-01-05",end:"2026-01-21",tipo:"done"},
+      {lbl:"Feature 2.1 – Estructura Académica",start:"2026-01-19",end:"2026-02-13",tipo:"done"},
+      {lbl:"Feature 2.2 – Evaluaciones y Asistencias",start:"2026-02-16",end:"2026-02-25",tipo:"done"},
+    ];
+    done_rows.forEach(r=>{
+      html+=`<tr>
+        <td class="lbl" title="${r.lbl}">${r.lbl}</td>
+        ${MONTHS.map((m,i)=>{
+          const show=overlaps(r.start,r.end,i);
+          const isFirst=show && !overlaps(r.start,r.end,i-1);
+          const isLast=show && !overlaps(r.start,r.end,i+1);
+          if(!show) return`<td></td>`;
+          const br=isFirst&&isLast?'border-radius:4px':isFirst?'border-radius:4px 0 0 4px':isLast?'border-radius:0 4px 4px 0':'border-radius:0';
+          return`<td style="padding:4px 2px;"><span class="gbar gb-done" style="${br}"></span></td>`;
+        }).join('')}
+      </tr>`;
+    });
+  }
+
+  // ÉPICAS PENDIENTES
+  EPICAS.forEach(ep=>{
+    if(fEp && ep.id!=parseInt(fEp) && fEp!=='0') return;
+    const ss=STORIES.filter(s=>s.epic===ep.id);
+    if(!ss.length) return;
+    const estadoEmoji=ep.estado==='prog'?'🔄':'⏳';
+    html+=`<tr class="g-epic"><td colspan="${MONTHS.length+1}">${estadoEmoji} Épica ${ep.id} – ${ep.nombre.split('–')[1]?.trim()||ep.nombre} (${fd(ep.inicio)} – ${fd(ep.fin)})</td></tr>`;
+
+    // Distribuir stories dentro del rango de la épica
+    const epicDays=dBetween(ep.inicio,ep.fin);
+    const totalWorkDays=ss.reduce((a,s)=>a+s.dias,0);
+    let calOff=0;
+
+    ss.forEach(s=>{
+      const storyCalDays=totalWorkDays>0 ? (s.dias/totalWorkDays)*epicDays : s.dias*1.4;
+      const storyStart=addDays(ep.inicio, Math.round(calOff));
+      const storyEnd=addDays(ep.inicio, Math.round(calOff+storyCalDays));
+      calOff+=storyCalDays;
+
+      const gbClass = s.estado==='prog'?'gb-prog': `gb-${s.tipo}`;
+      html+=`<tr>
+        <td class="lbl" title="${s.titulo}" onclick="openModal('${s.id}')" style="cursor:pointer;">${s.id} – ${s.titulo.replace(/^\[.*?\]\s/,'').substring(0,38)}…</td>
+        ${MONTHS.map((m,i)=>{
+          const show=overlaps(storyStart,storyEnd,i);
+          if(!show) return`<td></td>`;
+          const isFirst=show && !overlaps(storyStart,storyEnd,i-1);
+          const isLast=show && !overlaps(storyStart,storyEnd,i+1);
+          const br=isFirst&&isLast?'border-radius:4px':isFirst?'border-radius:4px 0 0 4px':isLast?'border-radius:0 4px 4px 0':'border-radius:0';
+          return`<td style="padding:4px 2px;"><span class="gbar ${gbClass}" style="${br}"></span></td>`;
+        }).join('')}
+      </tr>`;
+    });
+  });
+
+  html+='</tbody></table>';
+  document.getElementById('view-gantt').innerHTML=html;
+}
+
+// ═══════════════════════════════════
+//  KANBAN
+// ═══════════════════════════════════
+function renderKanban(vis){
+  ['done','prog','todo'].forEach(st=>{
+    const col=document.getElementById('k-'+st);
+    col.querySelectorAll('.kcard').forEach(c=>c.remove());
+    const items=vis.filter(s=>s.estado===st);
+    document.getElementById('kc-'+st).textContent=items.length;
+    items.forEach(s=>{
+      const c=document.createElement('div');
+      c.className='kcard'; c.onclick=()=>openModal(s.id);
+      c.innerHTML=`<div class="ki">${s.id} · Épica ${s.epic}</div>
+        <div class="kt">${s.titulo}</div>
+        <div class="kb"><span class="tag tag-${s.tipo}">${TL[s.tipo]}</span><span class="pts" style="font-size:9px;padding:2px 6px;">${s.pts}p</span></div>`;
+      col.appendChild(c);
+    });
+  });
+}
+
+// ═══════════════════════════════════
+//  MODAL
+// ═══════════════════════════════════
+function openModal(id){
+  const s=STORIES.find(x=>x.id===id); if(!s) return;
+  const ep=EPICAS.find(x=>x.id===s.epic);
+  document.getElementById('modal-body').innerHTML=`
+    <div class="mhdr">
+      <div>
+        <div style="font-size:9px;color:var(--muted);font-family:monospace;margin-bottom:3px;">${s.id} · Épica ${s.epic} · ${fd(ep.inicio)} – ${fd(ep.fin)}</div>
+        <div style="font-size:13px;font-weight:800;line-height:1.4;">${s.titulo}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+          <span class="tag tag-${s.tipo}">${TL[s.tipo]}</span>
+          <span class="tag tag-${s.prioridad}">Prio. ${PL[s.prioridad]}</span>
+          <span class="pts" style="font-size:10px;padding:2px 7px;">${s.pts} pts</span>
+          <span style="background:#f1f5f9;border-radius:99px;padding:2px 8px;font-size:10px;font-weight:600;">⏱ ${s.dias} días</span>
+        </div>
+      </div>
+      <button class="mx" onclick="document.getElementById('ov').classList.remove('show')">✕</button>
+    </div>
+    <div class="msec"><h4>Descripción</h4><p>${s.desc}</p></div>
+    ${s.backend?.length?`<div class="msec"><h4>⚙️ Backend (.NET 8)</h4><ul class="al be">${s.backend.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+    ${s.frontend?.length?`<div class="msec"><h4>🖥️ Frontend (Next.js 15)</h4><ul class="al fe">${s.frontend.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+    <div class="msec"><h4>✅ Criterios de Aceptación</h4><ul class="al ok">${s.criterios.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    ${s.dep?.length?`<div class="msec"><h4>🔗 Dependencias</h4><ul class="al dep">${s.dep.map(x=>`<li>${x} – ${STORIES.find(z=>z.id===x)?.titulo||x}</li>`).join('')}</ul></div>`:''}
+  `;
+  document.getElementById('ov').classList.add('show');
+}
+function closeModal(e){ if(e.target===document.getElementById('ov')) document.getElementById('ov').classList.remove('show'); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.getElementById('ov').classList.remove('show'); });
+
+// ═══════════════════════════════════
+//  VISTA
+// ═══════════════════════════════════
+function setView(v){
+  currentView=v;
+  document.getElementById('view-list').style.display   =v==='list'  ?'':'none';
+  document.getElementById('view-kanban').style.display =v==='kanban'?'flex':'none';
+  document.getElementById('view-gantt').style.display  =v==='gantt' ?'block':'none';
+  ['list','kanban','gantt'].forEach(x=>document.getElementById('btn-'+x).classList.toggle('on',x===v));
+  render();
+}
+
+// ═══════════════════════════════════
+//  RESUMEN
+// ═══════════════════════════════════
+function renderSummary(){
+  const pts=STORIES.reduce((a,s)=>a+s.pts,0);
+  const dias=STORIES.reduce((a,s)=>a+s.dias,0);
+  const byT={};STORIES.forEach(s=>byT[s.tipo]=(byT[s.tipo]||0)+1);
+  document.getElementById('h-pend').textContent=STORIES.length;
+  document.getElementById('h-pts').textContent=pts;
+  document.getElementById('h-dias').textContent=dias;
+  document.getElementById('summary').innerHTML=`
+    <div class="sc done-sc"><div class="sv">2</div><div class="sl">Épicas completadas (Nov 25–Feb 26)</div></div>
+    <div class="sc prog-sc"><div class="sv">1</div><div class="sl">Épica en progreso (Mar 2026)</div></div>
+    <div class="sc"><div class="sv">${STORIES.length}</div><div class="sl">Historias pendientes</div></div>
+    <div class="sc"><div class="sv">${pts}</div><div class="sl">Story Points total</div></div>
+    <div class="sc"><div class="sv">${dias}d</div><div class="sl">Días hábiles estimados</div></div>
+    <div class="sc"><div class="sv">${byT.be||0}</div><div class="sl">Backend (.NET 8)</div></div>
+    <div class="sc"><div class="sv">${byT.fe||0}</div><div class="sl">Frontend (Next.js 15)</div></div>
+    <div class="sc"><div class="sv">13</div><div class="sl">Submenús del sistema real</div></div>
+  `;
+}
+
+// ═══════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════
+const TL={be:'BE',fe:'FE',full:'Full',ux:'UX',test:'Test'};
+const PL={alta:'Alta',media:'Media',baja:'Baja'};
+
+function fd(d){
+  if(!d) return '';
+  const [y,mo,dy]=d.split('-');
+  return`${parseInt(dy)} ${['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][parseInt(mo)]} ${y.slice(2)}`;
+}
+function dBetween(a,b){
+  return Math.max(0,Math.floor((new Date(b)-new Date(a))/864e5));
+}
+function addDays(dateStr,n){
+  const d=new Date(dateStr);
+  d.setDate(d.getDate()+n);
+  return d.toISOString().split('T')[0];
+}
+
+// INIT
+renderSummary();
+setView('list');
+</script>
+</body>
+</html>
